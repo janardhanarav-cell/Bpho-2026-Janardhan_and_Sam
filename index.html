@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BPhO Computational Challenge 2026 — Quantum Mechanics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg:       #07070f;
+    --panel:    #0e0e1c;
+    --border:   #1e1e35;
+    --accent:   #7c3aed;
+    --accent2:  #06b6d4;
+    --accent3:  #f43f5e;
+    --gold:     #f59e0b;
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+    --mono:     'Space Mono', monospace;
+    --sans:     'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────────────── */
+  header {
+    background: linear-gradient(135deg, #0a0a1a 0%, #12002a 50%, #001220 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex; align-items: center; gap: 24px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .logo-badge {
+    background: var(--accent);
+    color: white;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 6px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  header h1 span { color: var(--accent2); }
+  .gold-badge {
+    margin-left: auto;
+    background: linear-gradient(135deg, #92400e, #f59e0b);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    letter-spacing: 1.5px;
+  }
+
+  /* ── LAYOUT ──────────────────────────────────────────────────── */
+  .app-container {
+    display: flex;
+    min-height: calc(100vh - 81px);
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────────────────────── */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0 20px 10px;
+  }
+  .task-btn {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 12px 20px;
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-family: var(--sans); font-size: 13px;
+    text-align: left; transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  .task-btn:hover { background: rgba(124,58,237,0.08); color: var(--text); }
+  .task-btn.active {
+    background: rgba(124,58,237,0.15);
+    color: white;
+    border-left-color: var(--accent);
+  }
+  .task-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    width: 24px;
+    flex-shrink: 0;
+  }
+  .task-btn.active .task-num { color: var(--accent2); }
+
+  /* ── MAIN CONTENT ────────────────────────────────────────────── */
+  .main-content {
+    flex: 1;
+    padding: 32px 40px;
+    overflow-y: auto;
+  }
+
+  .task-panel { display: none; }
+  .task-panel.active { display: block; }
+
+  .task-header {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .task-header h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .task-header h2 .task-tag {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    margin-right: 10px;
+  }
+  .task-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 700px;
+  }
+
+  /* ── CONTROLS ────────────────────────────────────────────────── */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 20px;
+    margin-bottom: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .control-group { display: flex; flex-direction: column; gap: 6px; }
+  .control-group label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .control-group input[type=range] {
+    accent-color: var(--accent);
+    width: 200px;
+    cursor: pointer;
+  }
+  .control-group select, .control-group input[type=number] {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+    min-width: 140px;
+  }
+  .val-display {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent2);
+    min-width: 80px;
+  }
+
+  /* ── CANVAS / OUTPUT ─────────────────────────────────────────── */
+  .canvas-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  canvas { display: block; }
+
+  /* ── OUTPUT TABLE ────────────────────────────────────────────── */
+  .result-table {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--mono); font-size: 12px;
+    margin-top: 16px;
+  }
+  .result-table th {
+    background: rgba(124,58,237,0.2);
+    color: var(--accent2);
+    padding: 8px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-table td {
+    padding: 7px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text);
+  }
+  .result-table tr:hover td { background: rgba(124,58,237,0.06); }
+
+  /* ── PHYSICS CARD ────────────────────────────────────────────── */
+  .physics-card {
+    background: rgba(6,182,212,0.05);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.9;
+    color: #94a3b8;
+  }
+  .physics-card .eq { color: var(--accent2); }
+
+  /* ── DIFFRACTION CANVAS ──────────────────────────────────────── */
+  #diffrCanvas {
+    border-radius: 50%;
+    background: #000;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">BPhO</div>
+  <div>
+    <h1>Computational Challenge <span>2026</span></h1>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px;font-family:var(--mono)">Quantum Mechanics — Interactive App</div>
+  </div>
+  <div class="gold-badge">⭐ GOLD ENTRY</div>
+</header>
+
+<div class="app-container">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-label">Tasks</div>
+    <button class="task-btn active" onclick="showTask(1,this)"><span class="task-num">#1</span> Random Walk</button>
+    <button class="task-btn" onclick="showTask(2,this)"><span class="task-num">#2</span> Brownian Motion</button>
+    <button class="task-btn" onclick="showTask(3,this)"><span class="task-num">#3</span> Blackbody &amp; Heat Cap.</button>
+    <button class="task-btn" onclick="showTask(4,this)"><span class="task-num">#4</span> Photoelectric Effect</button>
+    <button class="task-btn" onclick="showTask(5,this)"><span class="task-num">#5</span> Hydrogen Spectrum</button>
+    <button class="task-btn" onclick="showTask(6,this)"><span class="task-num">#6</span> Electron Diffraction</button>
+    <button class="task-btn" onclick="showTask(7,this)"><span class="task-num">#7</span> Particle in a Box</button>
+    <button class="task-btn" onclick="showTask(8,this)"><span class="task-num">#8</span> Quantum Crypto</button>
+    <button class="task-btn" onclick="showTask(9,this)"><span class="task-num">#9</span> Compton Scattering</button>
+    <button class="task-btn" onclick="showTask(10,this)"><span class="task-num">#10</span> Hydrogenic Orbitals</button>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- ══════ TASK 1: RANDOM WALK ══════ -->
+    <div id="task-1" class="task-panel active">
+      <div class="task-header">
+        <h2><span class="task-tag">#1</span>Random Walk</h2>
+        <p class="task-desc">N steps of size s in uniformly random directions. The RMS displacement from origin grows as s√N — the signature of diffusion.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">x_{i+1} = x_i + s·cos(θ_i)</span>&nbsp;&nbsp;
+        <span class="eq">y_{i+1} = y_i + s·sin(θ_i)</span>&nbsp;&nbsp;
+        θ_i ~ U(0, 2π)&nbsp;&nbsp;
+        <span class="eq">⟨r⟩_rms = s√N</span>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>Steps N</label>
+          <input type="range" id="rw_N" min="50" max="2000" value="500" oninput="updateRW()">
+          <span class="val-display" id="rw_N_val">500</span>
+        </div>
+        <div class="control-group">
+          <label>Step size s</label>
+          <input type="range" id="rw_s" min="1" max="10" value="1" step="0.5" oninput="updateRW()">
+          <span class="val-display" id="rw_s_val">1</span>
+        </div>
+        <div class="control-group">
+          <label>Num. walks</label>
+          <input type="range" id="rw_walks" min="1" max="20" value="5" oninput="updateRW()">
+          <span class="val-display" id="rw_walks_val">5</span>
+        </div>
+        <div class="control-group" style="justify-content:flex-end">
+          <label>&nbsp;</label>
+          <button onclick="updateRW()" style="padding:8px 18px;background:var(--accent);border:none;color:white;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:12px">New Walk</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="rwCanvas" width="700" height="420"></canvas>
+      </div>
+      <div id="rw_stats" class="physics-card" style="color:var(--text)"></div>
+    </div>
+
+    <!-- ══════ TASK 3: BLACKBODY ══════ -->
+    <div id="task-3" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#3</span>Planck Radiation &amp; Einstein Heat Capacity</h2>
+        <p class="task-desc">Planck's spectral radiance B(λ,T) across temperatures. Wien displacement and Stefan-Boltzmann law. Einstein model of molar heat capacity.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">B(λ,T) = 2hc²/λ⁵ · 1/(e^{hc/λkT} − 1)</span>&nbsp;&nbsp;
+        <span class="eq">λ_max = b/T</span>&nbsp;&nbsp;b = 2.898 mm·K&nbsp;&nbsp;
+        <span class="eq">C_v = 3R(θ_E/T)²·e^{θ_E/T}/(e^{θ_E/T}−1)²</span>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>View</label>
+          <select id="bb_view" onchange="drawBlackbody()">
+            <option value="planck">Planck Spectrum</option>
+            <option value="einstein">Einstein Heat Capacity</option>
+          </select>
+        </div>
+        <div class="control-group" id="bb_T_group">
+          <label>Highlight T (K)</label>
+          <input type="range" id="bb_T" min="1000" max="10000" value="5778" step="100" oninput="drawBlackbody()">
+          <span class="val-display" id="bb_T_val">5778 K</span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="bbCanvas" width="700" height="400"></canvas>
+      </div>
+    </div>
+
+    <!-- ══════ TASK 4: PHOTOELECTRIC ══════ -->
+    <div id="task-4" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#4</span>Photoelectric Effect</h2>
+        <p class="task-desc">Stopping voltage V_stop = (h/e)f − φ/e. Below the threshold frequency f₀ = φ/h, no electrons are emitted regardless of intensity.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">eV_stop = hf − φ</span>&nbsp;&nbsp;
+        <span class="eq">f₀ = φ/h</span>&nbsp;&nbsp;
+        <span class="eq">slope = h/e = 4.136×10⁻¹⁵ eV·s</span>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>Incident freq. f (×10¹⁴ Hz)</label>
+          <input type="range" id="pe_f" min="3" max="30" value="12" step="0.5" oninput="drawPhotoelectric()">
+          <span class="val-display" id="pe_f_val">12 ×10¹⁴ Hz</span>
+        </div>
+        <div class="control-group">
+          <label>Metal</label>
+          <select id="pe_metal" onchange="drawPhotoelectric()">
+            <option value="2.10">Caesium (φ=2.10 eV)</option>
+            <option value="2.30">Potassium (φ=2.30 eV)</option>
+            <option value="2.75">Sodium (φ=2.75 eV)</option>
+            <option value="4.30" selected>Zinc (φ=4.30 eV)</option>
+            <option value="4.70">Copper (φ=4.70 eV)</option>
+            <option value="5.10">Gold (φ=5.10 eV)</option>
+          </select>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="peCanvas" width="700" height="400"></canvas>
+      </div>
+      <div id="pe_result" class="physics-card"></div>
+    </div>
+
+    <!-- ══════ TASK 5: HYDROGEN ══════ -->
+    <div id="task-5" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#5</span>Hydrogen Emission Spectrum</h2>
+        <p class="task-desc">Bohr model energy levels E_n = −13.6/n² eV. Photon energy for transition n→m: ΔE = E_m − E_n. Wavelength λ = hc/ΔE.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">E_n = −13.606/n² eV</span>&nbsp;&nbsp;
+        <span class="eq">1/λ = R_∞(1/n_low² − 1/n_up²)</span>&nbsp;&nbsp;R_∞ = 1.097×10⁷ m⁻¹
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>Atomic number Z</label>
+          <input type="range" id="hy_Z" min="1" max="5" value="1" oninput="drawHydrogen()">
+          <span class="val-display" id="hy_Z_val">Z=1</span>
+        </div>
+        <div class="control-group">
+          <label>n_max</label>
+          <input type="range" id="hy_nmax" min="4" max="12" value="7" oninput="drawHydrogen()">
+          <span class="val-display" id="hy_nmax_val">7</span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="hyCanvas" width="700" height="420"></canvas>
+      </div>
+    </div>
+
+    <!-- ══════ TASK 6: ELECTRON DIFFRACTION ══════ -->
+    <div id="task-6" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#6</span>Electron Diffraction</h2>
+        <p class="task-desc">de Broglie wavelength λ = h/√(2meV). Bragg condition 2d·sinφ = λ gives ring radius x = r·sin(2φ) on the phosphor screen.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">λ = h/√(2m_eV)</span>&nbsp;&nbsp;
+        <span class="eq">sinφ = λ/(2d)</span>&nbsp;&nbsp;
+        <span class="eq">x = r·sin(2φ)</span>&nbsp;&nbsp;r = 65 mm
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>Voltage V (kV)</label>
+          <input type="range" id="diff_V" min="1" max="5" value="3" step="0.1" oninput="drawDiffraction()">
+          <span class="val-display" id="diff_V_val">3.0 kV</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:24px;align-items:flex-start">
+        <div class="canvas-wrap" style="flex:none">
+          <canvas id="diffrCanvas" width="340" height="340"></canvas>
+        </div>
+        <div class="canvas-wrap" style="flex:1">
+          <canvas id="diffrGraph" width="320" height="300"></canvas>
+        </div>
+      </div>
+      <div id="diff_result" class="physics-card"></div>
+    </div>
+
+    <!-- ══════ TASK 7: PARTICLE IN BOX ══════ -->
+    <div id="task-7" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#7</span>Particle in a Box</h2>
+        <p class="task-desc">Infinite square well solutions to the Schrödinger equation. Energy levels E_n ∝ n², wavefunctions ψ_n, probability densities |ψ_n|², and verification of the Uncertainty Principle.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">E_n = n²π²ħ²/(2mL²)</span>&nbsp;&nbsp;
+        <span class="eq">ψ_n = √(2/L)·sin(nπx/L)</span>&nbsp;&nbsp;
+        <span class="eq">ΔxΔp ≥ ħ/2</span>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>Quantum number n</label>
+          <input type="range" id="pib_n" min="1" max="10" value="1" oninput="drawPIB()">
+          <span class="val-display" id="pib_n_val">n=1</span>
+        </div>
+        <div class="control-group">
+          <label>Box length L (Å)</label>
+          <input type="range" id="pib_L" min="1" max="20" value="5" step="0.5" oninput="drawPIB()">
+          <span class="val-display" id="pib_L_val">5.0 Å</span>
+        </div>
+        <div class="control-group">
+          <label>View</label>
+          <select id="pib_view" onchange="drawPIB()">
+            <option value="psi">Wavefunction ψ_n(x)</option>
+            <option value="prob">Probability |ψ_n|²</option>
+            <option value="energy">Energy levels</option>
+            <option value="uncertainty">Uncertainty Principle</option>
+          </select>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="pibCanvas" width="700" height="400"></canvas>
+      </div>
+      <div id="pib_result" class="physics-card"></div>
+    </div>
+
+    <!-- ══════ TASK 8: QUANTUM CRYPTO ══════ -->
+    <div id="task-8" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#8</span>Quantum Cryptography</h2>
+        <p class="task-desc">Visual calculator of classical (hidden-variable) vs quantum mismatch probabilities for entangled photon pairs. Shows Bell inequality violation region.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">P_classical = |Δθ|/90°</span>&nbsp;&nbsp;
+        <span class="eq">P_quantum = sin²(Δθ)</span>&nbsp;&nbsp;
+        QM violates Bell when P_QM > P_classical
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>Detector A angle θ_A (°)</label>
+          <input type="range" id="qc_A" min="0" max="180" value="0" oninput="drawQCrypto()">
+          <span class="val-display" id="qc_A_val">0°</span>
+        </div>
+        <div class="control-group">
+          <label>Detector B angle θ_B (°)</label>
+          <input type="range" id="qc_B" min="0" max="180" value="45" oninput="drawQCrypto()">
+          <span class="val-display" id="qc_B_val">45°</span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="qcCanvas" width="700" height="400"></canvas>
+      </div>
+      <div id="qc_result" class="physics-card"></div>
+    </div>
+
+    <!-- ══════ TASK 9: COMPTON ══════ -->
+    <div id="task-9" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#9</span>Compton Scattering</h2>
+        <p class="task-desc">Photon scatters off a free electron. Wavelength increases by Δλ = λ_C(1−cosθ). Electron recoils with relativistic speed.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">Δλ = (h/m_e c)(1−cosθ)</span>&nbsp;
+        <span class="eq">λ_C = 2.426 pm</span>&nbsp;&nbsp;
+        <span class="eq">cot φ = (1 + E/m_e c²)·tan(θ/2)</span>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>Incident energy E (keV)</label>
+          <input type="range" id="comp_E" min="10" max="1000" value="100" step="10" oninput="drawCompton()">
+          <span class="val-display" id="comp_E_val">100 keV</span>
+        </div>
+        <div class="control-group">
+          <label>Scattering angle θ (°)</label>
+          <input type="range" id="comp_theta" min="1" max="179" value="90" oninput="drawCompton()">
+          <span class="val-display" id="comp_theta_val">90°</span>
+        </div>
+        <div class="control-group">
+          <label>Plot</label>
+          <select id="comp_plot" onchange="drawCompton()">
+            <option value="dlambda">Δλ/λ vs θ</option>
+            <option value="beta">v/c vs θ</option>
+            <option value="phi">Recoil angle φ vs θ</option>
+          </select>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="compCanvas" width="700" height="400"></canvas>
+      </div>
+      <div id="comp_result" class="physics-card"></div>
+    </div>
+
+    <!-- ══════ TASK 10: ORBITALS ══════ -->
+    <div id="task-10" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#10</span>Hydrogenic Orbitals</h2>
+        <p class="task-desc">2D cross-sections of |ψ|² for hydrogen-like electron orbitals. Select quantum numbers n, l, m to explore probability density in the z=0 plane.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">ψ_{n,l,m} = R_{n,l}(r)·Y_l^m(θ,φ)</span>&nbsp;&nbsp;
+        <span class="eq">E_n = −13.6/n² eV</span>&nbsp;&nbsp;
+        a₀ = 0.529 Å (Bohr radius)
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>n (principal)</label>
+          <select id="orb_n" onchange="updateOrbControls();drawOrbital()">
+            <option value="1">n = 1</option>
+            <option value="2">n = 2</option>
+            <option value="3" selected>n = 3</option>
+            <option value="4">n = 4</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>l (angular)</label>
+          <select id="orb_l" onchange="updateOrbControls();drawOrbital()"></select>
+        </div>
+        <div class="control-group">
+          <label>m (magnetic)</label>
+          <select id="orb_m" onchange="drawOrbital()"></select>
+        </div>
+        <div class="control-group">
+          <label>Resolution</label>
+          <select id="orb_res" onchange="drawOrbital()">
+            <option value="80">Fast (80×80)</option>
+            <option value="150" selected>Medium (150×150)</option>
+            <option value="250">High (250×250)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap">
+        <div class="canvas-wrap" style="flex:none">
+          <canvas id="orbCanvas" width="400" height="400"></canvas>
+        </div>
+        <div style="flex:1;min-width:220px">
+          <div id="orb_info" class="physics-card" style="margin-bottom:14px"></div>
+          <div class="canvas-wrap">
+            <canvas id="orbRadial" width="300" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ TASKS 2: BROWNIAN (placeholder redirect) ══════ -->
+    <div id="task-2" class="task-panel">
+      <div class="task-header">
+        <h2><span class="task-tag">#2</span>Brownian Motion</h2>
+        <p class="task-desc">N small particles undergoing random walks, colliding elastically with a large particle (mass M, radius R). The large particle undergoes Brownian-like diffusion driven by momentum exchange.</p>
+      </div>
+      <div class="physics-card">
+        <span class="eq">Δv_large = 2m/(m+M) · (v_small − v_large) · n̂</span>&nbsp;&nbsp;(elastic 1D collision along normal n̂)
+      </div>
+      <div class="canvas-wrap" style="position:relative">
+        <canvas id="brownCanvas" width="700" height="420"></canvas>
+        <div style="position:absolute;top:14px;right:18px;display:flex;gap:10px">
+          <button id="brown_play" onclick="toggleBrownian()" style="padding:7px 16px;background:var(--accent);border:none;color:white;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:12px">▶ Play</button>
+          <button onclick="resetBrownian()" style="padding:7px 16px;background:var(--border);border:none;color:white;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:12px">↺ Reset</button>
+        </div>
+      </div>
+      <div id="brown_stats" class="physics-card"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// PHYSICS CONSTANTS
+// ═══════════════════════════════════════════════════════════════
+const h  = 6.62607015e-34;
+const c  = 2.99792458e8;
+const k  = 1.380649e-23;
+const e  = 1.602176634e-19;
+const me = 9.10938e-31;
+const hbar = h / (2*Math.PI);
+const NA = 6.02214076e23;
+const R  = NA * k;
+const a0 = 5.29177210903e-11; // Bohr radius
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+function showTask(n, btn) {
+  document.querySelectorAll('.task-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.task-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('task-' + n).classList.add('active');
+  btn.classList.add('active');
+  // Init task on first show
+  if (n===1)  updateRW();
+  if (n===2)  resetBrownian();
+  if (n===3)  drawBlackbody();
+  if (n===4)  drawPhotoelectric();
+  if (n===5)  drawHydrogen();
+  if (n===6)  drawDiffraction();
+  if (n===7)  drawPIB();
+  if (n===8)  drawQCrypto();
+  if (n===9)  drawCompton();
+  if (n===10) { updateOrbControls(); drawOrbital(); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CANVAS HELPERS
+// ═══════════════════════════════════════════════════════════════
+function clearCanvas(id, bg='#06060e') {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  return {canvas, ctx};
+}
+
+function drawAxes(ctx, ox, oy, w, h, labels={}, color='#334') {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy); ctx.lineTo(ox+w, oy);
+  ctx.moveTo(ox, oy); ctx.lineTo(ox, oy-h);
+  ctx.stroke();
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px Space Mono, monospace';
+  if(labels.x) { ctx.fillText(labels.x, ox+w-5, oy+16); }
+  if(labels.y) { ctx.fillText(labels.y, ox-35, oy-h+10); }
+}
+
+const COLORS = ['#7c3aed','#06b6d4','#f43f5e','#10b981','#f59e0b','#8b5cf6','#ec4899','#14b8a6'];
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 1 — RANDOM WALK
+// ═══════════════════════════════════════════════════════════════
+function updateRW() {
+  const N = parseInt(document.getElementById('rw_N').value);
+  const s = parseFloat(document.getElementById('rw_s').value);
+  const nw = parseInt(document.getElementById('rw_walks').value);
+  document.getElementById('rw_N_val').textContent = N;
+  document.getElementById('rw_s_val').textContent = s;
+  document.getElementById('rw_walks_val').textContent = nw;
+
+  const {canvas, ctx} = clearCanvas('rwCanvas');
+  const W = canvas.width, H = canvas.height;
+  const ox = W/2, oy = H/2;
+
+  const rms = s * Math.sqrt(N);
+  const scale = Math.min(W,H) * 0.42 / (rms * 2.5);
+
+  // Draw RMS circle
+  ctx.strokeStyle = 'rgba(6,182,212,0.3)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5,5]);
+  ctx.beginPath();
+  ctx.arc(ox, oy, rms*scale, 0, 2*Math.PI);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  let finalDs = [];
+  for(let w=0; w<nw; w++) {
+    let x=0, y=0;
+    const col = COLORS[w % COLORS.length];
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 0.9;
+    ctx.globalAlpha = 0.85;
+    for(let i=0; i<N; i++) {
+      const theta = Math.random() * 2 * Math.PI;
+      x += s * Math.cos(theta);
+      y += s * Math.sin(theta);
+      ctx.lineTo(ox + x*scale, oy - y*scale);
+    }
+    ctx.stroke();
+    finalDs.push(Math.sqrt(x*x+y*y));
+  }
+  ctx.globalAlpha = 1;
+
+  // Start point
+  ctx.fillStyle='lime';
+  ctx.beginPath(); ctx.arc(ox, oy, 5, 0, 2*Math.PI); ctx.fill();
+
+  // Labels
+  ctx.fillStyle = 'rgba(6,182,212,0.7)';
+  ctx.font = '11px Space Mono, monospace';
+  ctx.fillText(`RMS circle = s√N = ${rms.toFixed(1)}`, ox + rms*scale + 5, oy - 6);
+
+  const avgD = finalDs.reduce((a,b)=>a+b,0)/finalDs.length;
+  document.getElementById('rw_stats').innerHTML =
+    `<span style="color:var(--accent2)">N=${N}</span> steps&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `<span style="color:var(--accent2)">s=${s}</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `Theoretical RMS: <span style="color:var(--gold)">${rms.toFixed(2)}</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `Mean final displacement: <span style="color:var(--gold)">${avgD.toFixed(2)}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 2 — BROWNIAN MOTION (canvas animation)
+// ═══════════════════════════════════════════════════════════════
+let brownState = null, brownAnim = null, brownPlaying = false;
+
+function resetBrownian() {
+  brownPlaying = false;
+  document.getElementById('brown_play').textContent = '▶ Play';
+  if(brownAnim) cancelAnimationFrame(brownAnim);
+
+  const N = 50, BOX = 200;
+  const particles = [];
+  const large = { x:0, y:0, vx:0, vy:0, r:18, m:50 };
+
+  for(let i=0; i<N; i++) {
+    let px, py;
+    do { px = (Math.random()-0.5)*BOX*1.8; py = (Math.random()-0.5)*BOX*1.8; }
+    while(Math.sqrt(px*px+py*py) < 30);
+    particles.push({x:px, y:py, vx:0, vy:0, r:3, m:1});
+  }
+  brownState = { particles, large, BOX, trail: [] };
+  drawBrownianFrame();
+}
+
+function drawBrownianFrame() {
+  const {canvas, ctx} = clearCanvas('brownCanvas', '#06060e');
+  const W=canvas.width, H=canvas.height, cx=W/2, cy=H/2;
+  const sc = Math.min(W,H) / (brownState.BOX*2.2);
+  const st = brownState;
+
+  // Trail
+  if(st.trail.length > 1) {
+    ctx.strokeStyle='rgba(244,63,94,0.5)';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx+st.trail[0].x*sc, cy+st.trail[0].y*sc);
+    for(let i=1;i<st.trail.length;i++)
+      ctx.lineTo(cx+st.trail[i].x*sc, cy+st.trail[i].y*sc);
+    ctx.stroke();
+  }
+
+  // Small particles
+  st.particles.forEach(p => {
+    ctx.fillStyle = 'rgba(124,58,237,0.7)';
+    ctx.beginPath(); ctx.arc(cx+p.x*sc, cy+p.y*sc, p.r*sc+1, 0, 2*Math.PI); ctx.fill();
+  });
+
+  // Large particle
+  ctx.fillStyle = 'rgba(244,63,94,0.85)';
+  ctx.strokeStyle = '#f43f5e';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx+st.large.x*sc, cy+st.large.y*sc, st.large.r*sc, 0, 2*Math.PI);
+  ctx.fill(); ctx.stroke();
+
+  const d = Math.sqrt(st.large.x**2 + st.large.y**2).toFixed(1);
+  document.getElementById('brown_stats').innerHTML =
+    `Large particle displacement from origin: <span style="color:var(--gold)">${d} units</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `t = <span style="color:var(--accent2)">${(st.trail.length).toString()}</span> steps`;
+}
+
+function stepBrownian() {
+  const st = brownState, s=2, BOX=st.BOX;
+  st.particles.forEach(p => {
+    const th = Math.random()*2*Math.PI;
+    p.x += s*Math.cos(th); p.y += s*Math.sin(th);
+    if(Math.abs(p.x)>BOX){p.x=Math.sign(p.x)*(2*BOX-Math.abs(p.x)); p.vx*=-1;}
+    if(Math.abs(p.y)>BOX){p.y=Math.sign(p.y)*(2*BOX-Math.abs(p.y)); p.vy*=-1;}
+
+    const dx=p.x-st.large.x, dy=p.y-st.large.y, dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist < st.large.r + p.r) {
+      const nx=dx/dist, ny=dy/dist;
+      const v_rel = (p.vx-st.large.vx)*nx + (p.vy-st.large.vy)*ny;
+      const imp = 2*v_rel/(p.m+st.large.m);
+      st.large.vx += imp * p.m * nx;
+      st.large.vy += imp * p.m * ny;
+      p.x = st.large.x + (st.large.r+p.r+0.5)*nx;
+      p.y = st.large.y + (st.large.r+p.r+0.5)*ny;
+    }
+  });
+  st.large.x += st.large.vx*0.4; st.large.y += st.large.vy*0.4;
+  if(Math.abs(st.large.x)>BOX-st.large.r){st.large.x=Math.sign(st.large.x)*(BOX-st.large.r); st.large.vx*=-1;}
+  if(Math.abs(st.large.y)>BOX-st.large.r){st.large.y=Math.sign(st.large.y)*(BOX-st.large.r); st.large.vy*=-1;}
+  st.trail.push({x:st.large.x, y:st.large.y});
+  if(st.trail.length>500) st.trail.shift();
+  drawBrownianFrame();
+}
+
+function toggleBrownian() {
+  brownPlaying = !brownPlaying;
+  document.getElementById('brown_play').textContent = brownPlaying ? '⏸ Pause' : '▶ Play';
+  if(brownPlaying) {
+    function loop(){ if(brownPlaying){ stepBrownian(); brownAnim=requestAnimationFrame(loop); } }
+    loop();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 3 — BLACKBODY RADIATION + EINSTEIN
+// ═══════════════════════════════════════════════════════════════
+function planck(lam, T) {
+  const exp = h*c/(lam*k*T);
+  if(exp > 700) return 0;
+  return (2*h*c*c / Math.pow(lam,5)) / (Math.exp(exp) - 1);
+}
+
+function drawBlackbody() {
+  const view = document.getElementById('bb_view').value;
+  const T_hi  = parseInt(document.getElementById('bb_T').value);
+  document.getElementById('bb_T_val').textContent = T_hi + ' K';
+
+  const {canvas,ctx} = clearCanvas('bbCanvas');
+  const W=canvas.width, H=canvas.height;
+  const PAD = {l:60,r:20,t:20,b:50};
+  const pw = W-PAD.l-PAD.r, ph = H-PAD.t-PAD.b;
+
+  if(view==='planck') {
+    const temps = [3000, 4000, 5000, 5778, 6500, T_hi].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b);
+    const lam_min=100e-9, lam_max=3000e-9, N=500;
+    const lam_arr = Array.from({length:N},(_,i)=>lam_min+(lam_max-lam_min)*i/(N-1));
+
+    // Find max B across all temps
+    let Bmax = 0;
+    temps.forEach(T=>{
+      lam_arr.forEach(l=>{ const b=planck(l,T)*1e-9; if(b>Bmax) Bmax=b; });
+    });
+
+    const toCanvasX = l => PAD.l + (l*1e9-100)/(3000-100)*pw;
+    const toCanvasY = b => PAD.t + ph - (b/Bmax)*ph;
+
+    // Axes
+    drawAxes(ctx, PAD.l, PAD.t+ph, pw, ph, {x:'λ (nm)', y:'B(λ,T)'});
+    ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace';
+    for(let lam=500;lam<=2500;lam+=500){
+      const x=toCanvasX(lam*1e-9);
+      ctx.fillText(lam,x-12,PAD.t+ph+16);
+      ctx.strokeStyle='rgba(255,255,255,0.05)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(x,PAD.t); ctx.lineTo(x,PAD.t+ph); ctx.stroke();
+    }
+
+    temps.forEach((T,i)=>{
+      const col = COLORS[i % COLORS.length];
+      ctx.strokeStyle = col; ctx.lineWidth = T===T_hi ? 2.5 : 1.5;
+      ctx.beginPath();
+      lam_arr.forEach((l,j)=>{
+        const x=toCanvasX(l), y=toCanvasY(planck(l,T)*1e-9);
+        j===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      // Wien peak
+      const wienPeak = 2.898e-3/T*1e9;
+      const bPeak = planck(2.898e-3/T,T)*1e-9;
+      ctx.fillStyle=col;
+      ctx.beginPath(); ctx.arc(toCanvasX(wienPeak*1e-9), toCanvasY(bPeak), 4, 0, 2*Math.PI); ctx.fill();
+      ctx.fillText(`${T}K`,toCanvasX(wienPeak*1e-9)+6, toCanvasY(bPeak)-4);
+    });
+
+    // Visible band
+    ctx.fillStyle='rgba(255,255,255,0.04)';
+    ctx.fillRect(toCanvasX(380e-9),PAD.t,toCanvasX(750e-9)-toCanvasX(380e-9),ph);
+    ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='10px Inter,sans-serif';
+    ctx.fillText('visible',toCanvasX(540e-9)-15,PAD.t+12);
+
+  } else {
+    // Einstein heat capacity
+    const crystals = [
+      {name:'Gold',    theta:165,  col:'#f59e0b'},
+      {name:'Silver',  theta:220,  col:'#94a3b8'},
+      {name:'Copper',  theta:240,  col:'#f97316'},
+      {name:'Iron',    theta:470,  col:'#ef4444'},
+      {name:'Diamond', theta:1450, col:'#a78bfa'},
+    ];
+    const T_arr = Array.from({length:300},(_,i)=>5+i*5);
+    const Cv_max = 3*R;
+    const toX = T => PAD.l + (T/1500)*pw;
+    const toY = Cv => PAD.t + ph - (Cv/Cv_max)*ph*0.95;
+
+    drawAxes(ctx, PAD.l, PAD.t+ph, pw, ph, {x:'T (K)', y:'Cv (J/mol/K)'});
+    ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace';
+    [0,300,600,900,1200,1500].forEach(T=>{
+      const x=toX(T); ctx.fillText(T,x-10,PAD.t+ph+16);
+    });
+
+    // 3R line
+    ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1; ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(PAD.l,toY(3*R)); ctx.lineTo(PAD.l+pw,toY(3*R)); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='10px Space Mono,monospace';
+    ctx.fillText('3R = 24.94 J/mol/K',PAD.l+4,toY(3*R)-4);
+
+    crystals.forEach(crys=>{
+      ctx.strokeStyle=crys.col; ctx.lineWidth=2;
+      ctx.beginPath();
+      T_arr.forEach((T,i)=>{
+        const x=crys.theta/T; const xc=Math.min(x,700);
+        const Cv = 3*R*xc*xc*Math.exp(xc)/((Math.exp(xc)-1)**2);
+        const px=toX(T), py=toY(Cv);
+        i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+      });
+      ctx.stroke();
+      const midT=300, xm=crys.theta/midT;
+      const CvMid=3*R*xm*xm*Math.exp(xm)/((Math.exp(xm)-1)**2);
+      ctx.fillStyle=crys.col; ctx.font='10px Inter,sans-serif';
+      ctx.fillText(crys.name,toX(midT)+3,toY(CvMid)-4);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 4 — PHOTOELECTRIC
+// ═══════════════════════════════════════════════════════════════
+function drawPhotoelectric() {
+  const f_cur = parseFloat(document.getElementById('pe_f').value) * 1e14;
+  const phi   = parseFloat(document.getElementById('pe_metal').value);
+  document.getElementById('pe_f_val').textContent = (f_cur/1e14).toFixed(1) + ' ×10¹⁴ Hz';
+
+  const {canvas,ctx} = clearCanvas('peCanvas');
+  const W=canvas.width, H=canvas.height;
+  const PAD={l:65,r:20,t:20,b:50};
+  const pw=W-PAD.l-PAD.r, ph=H-PAD.t-PAD.b;
+
+  const f_max=30e14, Vmax=12;
+  const toX=f=>PAD.l+(f/f_max)*pw;
+  const toY=V=>PAD.t+ph-(V/Vmax)*ph;
+
+  drawAxes(ctx,PAD.l,PAD.t+ph,pw,ph,{x:'f (×10¹⁴ Hz)',y:'V_stop (V)'});
+  ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace';
+  [0,5,10,15,20,25,30].forEach(f=>{
+    ctx.fillText(f,toX(f*1e14)-6,PAD.t+ph+16);
+  });
+  [0,2,4,6,8,10,12].forEach(v=>{
+    const y=toY(v);
+    ctx.fillText(v,PAD.l-28,y+4);
+    ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(PAD.l,y); ctx.lineTo(PAD.l+pw,y); ctx.stroke();
+  });
+
+  const metals_all = [
+    {phi:2.10,name:'Cs',col:'#f59e0b'},
+    {phi:4.30,name:'Zn',col:'#06b6d4'},
+    {phi:4.70,name:'Cu',col:'#f97316'},
+    {phi:5.10,name:'Au',col:'#f59e0b'},
+  ];
+
+  metals_all.forEach(m=>{
+    const f0 = m.phi*e/h;
+    ctx.strokeStyle = m.col; ctx.lineWidth = m.phi===phi ? 3 : 1.2;
+    ctx.globalAlpha = m.phi===phi ? 1 : 0.4;
+    ctx.beginPath();
+    for(let f=0; f<=f_max; f+=f_max/500) {
+      const V = Math.max(0, (h/e)*f - m.phi);
+      const x=toX(f), y=toY(V);
+      f===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.globalAlpha=1;
+    ctx.fillStyle=m.col; ctx.font='10px Inter,sans-serif';
+    const f0x=toX(f0);
+    ctx.beginPath(); ctx.arc(f0x,toY(0),4,0,2*Math.PI); ctx.fill();
+    ctx.fillText(m.name,f0x-6,toY(0)+18);
+  });
+
+  // Current point
+  const V_cur = Math.max(0, (h/e)*f_cur - phi);
+  ctx.fillStyle='#fff'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(toX(f_cur),toY(V_cur),7,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle='#06060e';
+  ctx.beginPath(); ctx.arc(toX(f_cur),toY(V_cur),4,0,2*Math.PI); ctx.fill();
+
+  const f0_cur = phi*e/h;
+  const lam_cur = c/f_cur;
+  const emit = f_cur >= f0_cur;
+  document.getElementById('pe_result').innerHTML =
+    `f = <span class="eq">${(f_cur/1e14).toFixed(2)}×10¹⁴ Hz</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `λ = <span class="eq">${(lam_cur*1e9).toFixed(0)} nm</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `φ = <span class="eq">${phi} eV</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `f₀ = <span class="eq">${(f0_cur/1e14).toFixed(2)}×10¹⁴ Hz</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    (emit
+      ? `V_stop = <span style="color:#10b981;font-weight:700">${V_cur.toFixed(3)} V</span> ✓ Emission`
+      : `<span style="color:#f43f5e;font-weight:700">No emission (f < f₀)</span>`);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 5 — HYDROGEN SPECTRUM
+// ═══════════════════════════════════════════════════════════════
+const R_inf = 1.0973731568e7;
+const SERIES_DEF = [
+  {name:'Lyman',    n_low:1, col:'#9b59b6'},
+  {name:'Balmer',   n_low:2, col:'#3498db'},
+  {name:'Paschen',  n_low:3, col:'#e67e22'},
+  {name:'Brackett', n_low:4, col:'#e74c3c'},
+  {name:'Pfund',    n_low:5, col:'#f1c40f'},
+];
+
+function lamNM(n_up,n_low,Z){ return 1e9/(R_inf*Z*Z*(1/n_low**2-1/n_up**2)); }
+function erg_eV(n_up,n_low,Z){ return -13.6056923*Z*Z*(1/n_up**2-1/n_low**2); }
+
+function wavToRGB(w){
+  if(w<380||w>750) return null;
+  let r,g,b;
+  if(w<440){r=(440-w)/60;g=0;b=1;}
+  else if(w<490){r=0;g=(w-440)/50;b=1;}
+  else if(w<510){r=0;g=1;b=(510-w)/20;}
+  else if(w<580){r=(w-510)/70;g=1;b=0;}
+  else if(w<645){r=1;g=(645-w)/65;b=0;}
+  else{r=1;g=0;b=0;}
+  return `rgb(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)})`;
+}
+
+function drawHydrogen() {
+  const Z = parseInt(document.getElementById('hy_Z').value);
+  const nmax = parseInt(document.getElementById('hy_nmax').value);
+  document.getElementById('hy_Z_val').textContent = 'Z='+Z;
+  document.getElementById('hy_nmax_val').textContent = nmax;
+
+  const {canvas,ctx} = clearCanvas('hyCanvas');
+  const W=canvas.width, H=canvas.height;
+  const PAD={l:60,r:20,t:30,b:50};
+  const pw=W-PAD.l-PAD.r, ph=H-PAD.t-PAD.b;
+
+  const lam_max_plot=8000, E_max=15;
+  const toX=lam=>PAD.l+(lam/lam_max_plot)*pw;
+  const toY=E=>PAD.t+ph-(E/E_max)*ph;
+
+  drawAxes(ctx,PAD.l,PAD.t+ph,pw,ph,{x:'λ (nm)',y:'E (eV)'});
+  ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace';
+  [0,2000,4000,6000,8000].forEach(l=>{ ctx.fillText(l,toX(l)-12,PAD.t+ph+16); });
+  [0,3,6,9,12,15].forEach(E=>{ ctx.fillText(E,PAD.l-26,toY(E)+4); });
+
+  // Visible region
+  ctx.fillStyle='rgba(255,255,255,0.04)';
+  ctx.fillRect(toX(380),PAD.t,toX(750)-toX(380),ph);
+
+  SERIES_DEF.forEach(s=>{
+    for(let n_up=s.n_low+1; n_up<=nmax; n_up++){
+      const lam=lamNM(n_up,s.n_low,Z);
+      const E=erg_eV(n_up,s.n_low,Z);
+      if(lam<0||lam>lam_max_plot*1.05) continue;
+      const x=toX(lam), y=toY(E);
+      const vc=wavToRGB(lam);
+      ctx.fillStyle = vc||s.col;
+      ctx.strokeStyle = vc||s.col;
+      ctx.lineWidth=1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, toY(0)); ctx.lineTo(x,y); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x,y,4,0,2*Math.PI); ctx.fill();
+    }
+    // Legend
+    const idx=SERIES_DEF.indexOf(s);
+    ctx.fillStyle=s.col; ctx.font='10px Inter,sans-serif';
+    ctx.fillText(s.name, PAD.l+4+idx*90, PAD.t+14);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 6 — ELECTRON DIFFRACTION
+// ═══════════════════════════════════════════════════════════════
+const D1=0.123e-9, D2=0.213e-9, r_tube=65e-3;
+
+function deBroglie(V){ return h/Math.sqrt(2*me*e*V); }
+function ringRadius(V,d){
+  const lam=deBroglie(V);
+  const sinPhi=lam/(2*d);
+  if(sinPhi>1) return null;
+  const phi=Math.asin(sinPhi);
+  return r_tube*Math.sin(2*phi)*1e3; // mm
+}
+
+function drawDiffraction(){
+  const V=parseFloat(document.getElementById('diff_V').value)*1000;
+  document.getElementById('diff_V_val').textContent=(V/1000).toFixed(1)+' kV';
+
+  // Screen
+  const {canvas:cs,ctx:cc}=clearCanvas('diffrCanvas','#000');
+  const cw=cs.width, ch=cs.height, cx=cw/2, cy=ch/2, cr=cx*0.9;
+  cc.strokeStyle='#333'; cc.lineWidth=2;
+  cc.beginPath(); cc.arc(cx,cy,cr,0,2*Math.PI); cc.stroke();
+
+  // Glow
+  const grd=cc.createRadialGradient(cx,cy,0,cx,cy,15);
+  grd.addColorStop(0,'rgba(255,255,200,0.9)');
+  grd.addColorStop(1,'rgba(0,0,0,0)');
+  cc.fillStyle=grd; cc.beginPath(); cc.arc(cx,cy,15,0,2*Math.PI); cc.fill();
+
+  const scale=cr/(r_tube*1e3*1.5);
+  [[D1,'#00ff88'],[D2,'#00aaff']].forEach(([d,col])=>{
+    const x=ringRadius(V,d);
+    if(!x) return;
+    const px=x*scale;
+    [3,1.5].forEach((lw,i)=>{
+      cc.strokeStyle=i===0?`${col}44`:col;
+      cc.lineWidth=lw;
+      cc.beginPath(); cc.arc(cx,cy,px,0,2*Math.PI); cc.stroke();
+    });
+  });
+
+  // Verification graph
+  const {canvas:cg,ctx:cg2}=clearCanvas('diffrGraph');
+  const GW=cg.width, GH=cg.height;
+  const PAD={l:50,r:15,t:15,b:45};
+  const gpw=GW-PAD.l-PAD.r, gph=GH-PAD.t-PAD.b;
+
+  const V_arr=Array.from({length:100},(_,i)=>1000+i*40);
+  const pts1=[], pts2=[];
+  V_arr.forEach(Vv=>{
+    const lam=deBroglie(Vv);
+    const s1=lam/(2*D1), s2=lam/(2*D2);
+    if(s1<=1) pts1.push({x:s1, y:1/Math.sqrt(Vv)});
+    if(s2<=1) pts2.push({x:s2, y:1/Math.sqrt(Vv)});
+  });
+
+  const xmax=Math.max(...pts1.map(p=>p.x),...pts2.map(p=>p.x))*1.05;
+  const ymax=1/Math.sqrt(1000)*1.05;
+  const gX=x=>PAD.l+(x/xmax)*gpw;
+  const gY=y=>PAD.t+gph-(y/ymax)*gph;
+
+  drawAxes(cg2,PAD.l,PAD.t+gph,gpw,gph,{x:'sin(½φ)',y:'1/√V'});
+  cg2.fillStyle='#64748b'; cg2.font='9px Space Mono,monospace';
+  [0,0.1,0.2,0.3,0.4].forEach(x=>{ cg2.fillText(x.toFixed(1),gX(x)-8,PAD.t+gph+14); });
+
+  [[pts1,'#00ff88','d₁'],[pts2,'#00aaff','d₂']].forEach(([pts,col,lbl])=>{
+    cg2.strokeStyle=col; cg2.lineWidth=2;
+    cg2.beginPath();
+    pts.forEach((p,i)=>i===0?cg2.moveTo(gX(p.x),gY(p.y)):cg2.lineTo(gX(p.x),gY(p.y)));
+    cg2.stroke();
+    if(pts.length) cg2.fillStyle=col, cg2.font='10px Inter,sans-serif',
+      cg2.fillText(lbl,gX(pts[pts.length-1].x)+4,gY(pts[pts.length-1].y));
+  });
+
+  const lam=deBroglie(V);
+  const x1=ringRadius(V,D1), x2=ringRadius(V,D2);
+  document.getElementById('diff_result').innerHTML =
+    `V = <span class="eq">${(V/1000).toFixed(1)} kV</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `λ = <span class="eq">${(lam*1e12).toFixed(3)} pm</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `Ring d₁: <span class="eq">${x1?x1.toFixed(2):'—'} mm</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `Ring d₂: <span class="eq">${x2?x2.toFixed(2):'—'} mm</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 7 — PARTICLE IN A BOX
+// ═══════════════════════════════════════════════════════════════
+function drawPIB(){
+  const n=parseInt(document.getElementById('pib_n').value);
+  const L_A=parseFloat(document.getElementById('pib_L').value);
+  const view=document.getElementById('pib_view').value;
+  document.getElementById('pib_n_val').textContent='n='+n;
+  document.getElementById('pib_L_val').textContent=L_A.toFixed(1)+' Å';
+
+  const {canvas,ctx}=clearCanvas('pibCanvas');
+  const W=canvas.width, H=canvas.height;
+  const PAD={l:55,r:20,t:25,b:45};
+  const pw=W-PAD.l-PAD.r, ph=H-PAD.t-PAD.b;
+  const L=L_A*1e-10;
+
+  if(view==='energy'){
+    // Energy levels for n=1..10
+    const ns=Array.from({length:10},(_,i)=>i+1);
+    const Emax=hbar*hbar*Math.PI*Math.PI*100/(2*me*L*L)/e;
+    const toX=nv=>PAD.l+(nv-1)/9*pw;
+    const toY=E=>PAD.t+ph-(E/Emax)*ph;
+    drawAxes(ctx,PAD.l,PAD.t+ph,pw,ph,{x:'n',y:'E (eV)'});
+    ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace';
+    ns.forEach(nv=>{ctx.fillText(nv,toX(nv)-4,PAD.t+ph+16);});
+    ns.forEach(nv=>{
+      const E=hbar*hbar*Math.PI*Math.PI*nv*nv/(2*me*L*L)/e;
+      const col=nv===n?'#f43f5e':COLORS[nv%COLORS.length];
+      ctx.strokeStyle=col; ctx.lineWidth=nv===n?3:1.5;
+      ctx.beginPath(); ctx.moveTo(toX(nv)-15,toY(E)); ctx.lineTo(toX(nv)+15,toY(E)); ctx.stroke();
+      ctx.fillStyle=col; ctx.font='9px Space Mono,monospace';
+      ctx.fillText(E.toFixed(1)+'eV',toX(nv)-20,toY(E)-5);
+    });
+  } else if(view==='uncertainty'){
+    const ns=Array.from({length:15},(_,i)=>i+1);
+    const products=ns.map(nv=>{
+      const x2=L*L*(1/3-1/(2*nv*nv*Math.PI*Math.PI));
+      const dx=Math.sqrt(x2-(L/2)**2);
+      const dp=hbar*nv*Math.PI/L;
+      return dx*dp;
+    });
+    const hbar2=hbar/2;
+    const ymax=products[products.length-1]*1.1;
+    const toX=nv=>PAD.l+(nv-1)/14*pw;
+    const toY=p=>PAD.t+ph-(p/ymax)*ph;
+    drawAxes(ctx,PAD.l,PAD.t+ph,pw,ph,{x:'n',y:'ΔxΔp (J·s)'});
+    ctx.strokeStyle='rgba(6,182,212,0.6)'; ctx.lineWidth=1; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(PAD.l,toY(hbar2)); ctx.lineTo(PAD.l+pw,toY(hbar2)); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle='rgba(6,182,212,0.5)'; ctx.font='10px Space Mono,monospace';
+    ctx.fillText('ħ/2 (min)',PAD.l+4,toY(hbar2)-4);
+    ctx.strokeStyle='#f43f5e'; ctx.lineWidth=2;
+    ctx.beginPath();
+    products.forEach((p,i)=>{ const x=toX(ns[i]),y=toY(p); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+    ctx.stroke();
+    products.forEach((p,i)=>{
+      ctx.fillStyle=COLORS[i%COLORS.length];
+      ctx.beginPath(); ctx.arc(toX(ns[i]),toY(p),4,0,2*Math.PI); ctx.fill();
+    });
+    ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace';
+    ns.forEach(nv=>ctx.fillText(nv,toX(nv)-4,PAD.t+ph+16));
+  } else {
+    const Npts=300;
+    const x_arr=Array.from({length:Npts},(_,i)=>i/(Npts-1)*L);
+    const vals=x_arr.map(x=>{
+      const psi=Math.sqrt(2/L)*Math.sin(n*Math.PI*x/L);
+      return view==='psi'?psi:psi*psi;
+    });
+    const vmax=Math.max(...vals.map(Math.abs))*1.1;
+    const vmin=view==='psi'?-vmax:0;
+    const toX=x=>PAD.l+(x/L)*pw;
+    const toY=v=>PAD.t+ph-((v-vmin)/(vmax-vmin))*ph;
+    drawAxes(ctx,PAD.l,PAD.t+ph,pw,ph,{x:`x (Å)  [L=${L_A}Å]`,y:view==='psi'?'ψ_n(x)':'|ψ|²'});
+    if(view==='psi'){
+      ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(PAD.l,toY(0)); ctx.lineTo(PAD.l+pw,toY(0)); ctx.stroke();
+    }
+    ctx.strokeStyle=COLORS[n%COLORS.length]; ctx.lineWidth=2;
+    ctx.beginPath();
+    vals.forEach((v,i)=>{ const x=toX(x_arr[i]),y=toY(v); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+    ctx.stroke();
+    ctx.fillStyle=COLORS[n%COLORS.length]+'44';
+    ctx.beginPath();
+    ctx.moveTo(toX(0),toY(view==='psi'?0:0));
+    vals.forEach((v,i)=>ctx.lineTo(toX(x_arr[i]),toY(v)));
+    ctx.lineTo(toX(L),toY(0)); ctx.closePath(); ctx.fill();
+    [0,L_A/2,L_A].forEach(xv=>{ ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace'; ctx.fillText(xv.toFixed(1),toX(xv*1e-10)-8,PAD.t+ph+16); });
+  }
+
+  const E=hbar*hbar*Math.PI*Math.PI*n*n/(2*me*L*L)/e;
+  const dx=L*Math.sqrt(1/3-1/(2*n*n*Math.PI*Math.PI));
+  const dp=hbar*n*Math.PI/L;
+  document.getElementById('pib_result').innerHTML=
+    `n=<span class="eq">${n}</span>&nbsp;&nbsp;|&nbsp;&nbsp;E_n=<span class="eq">${E.toFixed(4)} eV</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `Δx=<span class="eq">${(dx*1e10).toFixed(3)} Å</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `Δp=<span class="eq">${dp.toExponential(3)} kg·m/s</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `ΔxΔp=<span style="color:#10b981">${(dx*dp).toExponential(3)}</span> ≥ ħ/2=<span style="color:var(--accent2)">${(hbar/2).toExponential(3)}</span> ✓`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 8 — QUANTUM CRYPTOGRAPHY
+// ═══════════════════════════════════════════════════════════════
+function drawQCrypto(){
+  const tA=parseFloat(document.getElementById('qc_A').value);
+  const tB=parseFloat(document.getElementById('qc_B').value);
+  document.getElementById('qc_A_val').textContent=tA+'°';
+  document.getElementById('qc_B_val').textContent=tB+'°';
+
+  const {canvas,ctx}=clearCanvas('qcCanvas');
+  const W=canvas.width, H=canvas.height;
+  const PAD={l:55,r:20,t:25,b:45};
+  const pw=W-PAD.l-PAD.r, ph=H-PAD.t-PAD.b;
+
+  const N=360, deltas=Array.from({length:N},(_,i)=>i);
+  const pCl=deltas.map(d=>{ const dd=Math.abs(d%180); return (dd>90?180-dd:dd)/90; });
+  const pQM=deltas.map(d=>Math.pow(Math.sin(d*Math.PI/180),2));
+
+  const toX=d=>PAD.l+(d/180)*pw;
+  const toY=p=>PAD.t+ph-p*ph;
+
+  drawAxes(ctx,PAD.l,PAD.t+ph,pw,ph,{x:'Δθ (°)',y:'Mismatch P'});
+  ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace';
+  [0,45,90,135,180].forEach(d=>{ ctx.fillText(d,toX(d)-8,PAD.t+ph+16); });
+  [0,0.25,0.5,0.75,1].forEach(p=>{ ctx.fillText(p.toFixed(2),PAD.l-34,toY(p)+4); });
+
+  // Fill violation region
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(toX(0),toY(0));
+  deltas.forEach((d,i)=>ctx.lineTo(toX(d),toY(pQM[i])));
+  ctx.lineTo(toX(179),toY(0)); ctx.closePath();
+  ctx.fillStyle='rgba(124,58,237,0.08)'; ctx.fill(); ctx.restore();
+
+  ctx.strokeStyle='#ff6b35'; ctx.lineWidth=2;
+  ctx.beginPath(); deltas.forEach((d,i)=>{ i===0?ctx.moveTo(toX(d),toY(pCl[i])):ctx.lineTo(toX(d),toY(pCl[i])); }); ctx.stroke();
+  ctx.strokeStyle='#06b6d4'; ctx.lineWidth=2;
+  ctx.beginPath(); deltas.forEach((d,i)=>{ i===0?ctx.moveTo(toX(d),toY(pQM[i])):ctx.lineTo(toX(d),toY(pQM[i])); }); ctx.stroke();
+
+  ctx.fillStyle='#ff6b35'; ctx.font='11px Inter,sans-serif'; ctx.fillText('Classical',PAD.l+8,PAD.t+20);
+  ctx.fillStyle='#06b6d4'; ctx.fillText('Quantum',PAD.l+90,PAD.t+20);
+
+  // Current delta
+  const delta=Math.abs(tA-tB)%180;
+  const dd=delta>90?180-delta:delta;
+  const p_cl=(dd)/90;
+  const p_qm=Math.pow(Math.sin(delta*Math.PI/180),2);
+  ctx.strokeStyle='white'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(toX(delta),toY(0)); ctx.lineTo(toX(delta),toY(1)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#ff6b35'; ctx.beginPath(); ctx.arc(toX(delta),toY(p_cl),6,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle='#06b6d4'; ctx.beginPath(); ctx.arc(toX(delta),toY(p_qm),6,0,2*Math.PI); ctx.fill();
+
+  document.getElementById('qc_result').innerHTML=
+    `Δθ = <span class="eq">${delta.toFixed(1)}°</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `P_classical = <span style="color:#ff6b35;font-weight:700">${p_cl.toFixed(4)}</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `P_quantum = <span style="color:#06b6d4;font-weight:700">${p_qm.toFixed(4)}</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    (p_qm>p_cl
+      ? `<span style="color:#a78bfa">Bell violation: QM > classical by ${(p_qm-p_cl).toFixed(4)}</span>`
+      : `<span style="color:#64748b">No Bell violation at this angle</span>`);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 9 — COMPTON SCATTERING
+// ═══════════════════════════════════════════════════════════════
+const lam_C=h/(me*c);
+function drawCompton(){
+  const E_keV=parseFloat(document.getElementById('comp_E').value);
+  const th_cur=parseFloat(document.getElementById('comp_theta').value)*Math.PI/180;
+  const plotType=document.getElementById('comp_plot').value;
+  document.getElementById('comp_E_val').textContent=E_keV+' keV';
+  document.getElementById('comp_theta_val').textContent=document.getElementById('comp_theta').value+'°';
+
+  const {canvas,ctx}=clearCanvas('compCanvas');
+  const W=canvas.width, H=canvas.height;
+  const PAD={l:65,r:20,t:25,b:45};
+  const pw=W-PAD.l-PAD.r, ph=H-PAD.t-PAD.b;
+
+  const E_J=E_keV*1e3*e;
+  const me_c2=me*c*c;
+  const lam0=h*c/E_J;
+  const N=200;
+  const thetas=Array.from({length:N},(_,i)=>(i+0.1)*Math.PI/(N-1));
+
+  let yvals, ylabel, ymax_def;
+  if(plotType==='dlambda'){
+    yvals=thetas.map(th=>lam_C*(1-Math.cos(th))/lam0);
+    ylabel='Δλ/λ'; ymax_def=Math.max(...yvals)*1.1;
+  } else if(plotType==='beta'){
+    yvals=thetas.map(th=>{
+      const E2=E_J/(1+(E_J/me_c2)*(1-Math.cos(th)));
+      const KE=E_J-E2;
+      const Etot=KE+me_c2;
+      const gam=Etot/me_c2;
+      return Math.sqrt(1-1/(gam*gam));
+    });
+    ylabel='v/c (β)'; ymax_def=1;
+  } else {
+    yvals=thetas.map(th=>{
+      const x=E_J/me_c2;
+      const cot_phi=(1+x)*Math.tan(th/2);
+      return Math.abs(Math.atan(1/cot_phi))*180/Math.PI;
+    });
+    ylabel='φ (°)'; ymax_def=92;
+  }
+
+  const toX=th=>PAD.l+(th*180/Math.PI)/180*pw;
+  const toY=v=>PAD.t+ph-(v/ymax_def)*ph;
+  drawAxes(ctx,PAD.l,PAD.t+ph,pw,ph,{x:'θ (°)',y:ylabel});
+  ctx.fillStyle='#64748b'; ctx.font='10px Space Mono,monospace';
+  [0,45,90,135,180].forEach(d=>ctx.fillText(d,toX(d*Math.PI/180)-8,PAD.t+ph+16));
+
+  ctx.strokeStyle='#7c3aed'; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  yvals.forEach((v,i)=>{ const x=toX(thetas[i]),y=toY(v); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+
+  // Current angle
+  const idx=Math.round((th_cur/(Math.PI))*(N-1));
+  if(idx>=0&&idx<N){
+    ctx.fillStyle='white'; ctx.beginPath();
+    ctx.arc(toX(thetas[idx]),toY(yvals[idx]),7,0,2*Math.PI); ctx.fill();
+    ctx.fillStyle='#7c3aed'; ctx.beginPath();
+    ctx.arc(toX(thetas[idx]),toY(yvals[idx]),4,0,2*Math.PI); ctx.fill();
+  }
+
+  const dl=lam_C*(1-Math.cos(th_cur));
+  const E2=E_J/(1+(E_J/me_c2)*(1-Math.cos(th_cur)));
+  const KE_keV=(E_J-E2)/(1e3*e);
+  const x_c=E_J/me_c2;
+  const cot_phi=(1+x_c)*Math.tan(th_cur/2);
+  const phi_deg=Math.abs(Math.atan(1/cot_phi))*180/Math.PI;
+  const Etot=KE_keV*1e3*e+me_c2, gam=Etot/me_c2;
+  const beta=Math.sqrt(1-1/(gam*gam));
+  document.getElementById('comp_result').innerHTML=
+    `θ=<span class="eq">${Math.round(th_cur*180/Math.PI)}°</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `Δλ=<span class="eq">${(dl*1e12).toFixed(4)} pm</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `Δλ/λ=<span class="eq">${(dl/lam0).toFixed(4)}</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `β=v/c=<span class="eq">${beta.toFixed(4)}</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `φ=<span class="eq">${phi_deg.toFixed(2)}°</span>&nbsp;&nbsp;|&nbsp;&nbsp;` +
+    `KE_e=<span class="eq">${KE_keV.toFixed(3)} keV</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TASK 10 — HYDROGENIC ORBITALS
+// ═══════════════════════════════════════════════════════════════
+function factorial(n){ let f=1; for(let i=2;i<=n;i++) f*=i; return f; }
+
+function assocLaguerre(x, n, alpha){
+  // L_n^alpha(x) via recurrence
+  if(n===0) return 1;
+  if(n===1) return 1+alpha-x;
+  let L0=1, L1=1+alpha-x;
+  for(let i=1;i<n;i++){
+    const L2=((2*i+1+alpha-x)*L1-(i+alpha)*L0)/(i+1);
+    L0=L1; L1=L2;
+  }
+  return L1;
+}
+
+function radialWF(n, l, rho){
+  // Normalisation (without full factorial stability for large n)
+  const fac_top = factorial(n-l-1);
+  const fac_bot = factorial(n+l);
+  const norm = Math.sqrt(Math.pow(2/n,3)*fac_top/(2*n*fac_bot*fac_bot*fac_bot));
+  const x = 2*rho/n;
+  const lag = assocLaguerre(x, n-l-1, 2*l+1);
+  return norm * Math.exp(-rho/n) * Math.pow(x, l) * lag;
+}
+
+function sphHarmAbs(l, m_abs, theta, phi_angle){
+  // |Y_l^m|² using scipy-like formula — real part only for visualisation
+  // Use associated Legendre polynomial
+  const Plm = assocLegendre(l, m_abs, Math.cos(theta));
+  const norm = Math.sqrt((2*l+1)/(4*Math.PI)*factorial(l-m_abs)/factorial(l+m_abs));
+  const Y = norm * Plm;
+  return Y * Y;  // returns |Y|² (m-independent in azimuth due to |e^{imφ}|=1)
+}
+
+function assocLegendre(l, m, x){
+  // P_l^m(x) via standard recursion, m≥0
+  let pmm=1;
+  if(m>0){
+    const somx2=Math.sqrt(Math.max(0,1-x*x));
+    let fact=1;
+    for(let i=1;i<=m;i++){ pmm*=-fact*somx2; fact+=2; }
+  }
+  if(l===m) return pmm;
+  let pmmp1=x*(2*m+1)*pmm;
+  if(l===m+1) return pmmp1;
+  let pll=0;
+  for(let ll=m+2;ll<=l;ll++){
+    pll=((2*ll-1)*x*pmmp1-(ll+m-1)*pmm)/(ll-m);
+    pmm=pmmp1; pmmp1=pll;
+  }
+  return pll;
+}
+
+function updateOrbControls(){
+  const n=parseInt(document.getElementById('orb_n').value);
+  const lSel=document.getElementById('orb_l');
+  const mSel=document.getElementById('orb_m');
+  const l_cur=parseInt(lSel.value)||0;
+  lSel.innerHTML='';
+  for(let l=0;l<n;l++){
+    const opt=document.createElement('option');
+    opt.value=l; opt.textContent='l = '+l;
+    if(l===Math.min(l_cur,n-1)) opt.selected=true;
+    lSel.appendChild(opt);
+  }
+  const l=parseInt(lSel.value);
+  const m_cur=parseInt(mSel.value)||0;
+  mSel.innerHTML='';
+  for(let m=-l;m<=l;m++){
+    const opt=document.createElement('option');
+    opt.value=m; opt.textContent='m = '+m;
+    if(m===Math.max(-l,Math.min(l,m_cur))) opt.selected=true;
+    mSel.appendChild(opt);
+  }
+}
+
+function drawOrbital(){
+  const n=parseInt(document.getElementById('orb_n').value);
+  const l=parseInt(document.getElementById('orb_l').value);
+  const m=parseInt(document.getElementById('orb_m').value);
+  const RES=parseInt(document.getElementById('orb_res').value);
+  const E_eV=-13.6056923/(n*n);
+
+  const {canvas,ctx}=clearCanvas('orbCanvas','#050508');
+  const CW=canvas.width, CH=canvas.height;
+  const range_A=6*n*n;
+
+  const imgData=ctx.createImageData(CW,CH);
+  let maxD=0;
+  const densities=new Float64Array(RES*RES);
+
+  for(let iy=0;iy<RES;iy++){
+    for(let ix=0;ix<RES;ix++){
+      const xa=(ix/(RES-1)*2-1)*range_A*1e-10;
+      const ya=(iy/(RES-1)*2-1)*range_A*1e-10;
+      const r=Math.sqrt(xa*xa+ya*ya);
+      if(r<1e-12){ densities[iy*RES+ix]=0; continue; }
+      const rho=r/a0;
+      const theta_ang=Math.PI/2; // z=0 plane
+      const phi_ang=Math.atan2(ya,xa);
+      const R=radialWF(n,l,rho);
+      const absY2=sphHarmAbs(l,Math.abs(m),theta_ang,phi_ang);
+      const d=R*R*absY2;
+      densities[iy*RES+ix]=d;
+      if(d>maxD) maxD=d;
+    }
+  }
+
+  // Render to canvas
+  const scaleX=CW/RES, scaleY=CH/RES;
+  const offscreen=document.createElement('canvas');
+  offscreen.width=RES; offscreen.height=RES;
+  const octx=offscreen.getContext('2d');
+  const od=octx.createImageData(RES,RES);
+  for(let i=0;i<RES*RES;i++){
+    const t=maxD>0?Math.pow(densities[i]/maxD,0.45):0;
+    // Inferno-like colormap
+    const r=Math.round(Math.min(255,t<0.5?t*2*150:150+(t-0.5)*2*105));
+    const g=Math.round(Math.min(255,t<0.3?0:t<0.7?(t-0.3)/0.4*180:180+(t-0.7)/0.3*75));
+    const b=Math.round(Math.min(255,t<0.1?t*10*128:t<0.5?128*(1-(t-0.1)/0.4*0.8):t>0.8?(t-0.8)/0.2*255:20));
+    od.data[i*4]=r; od.data[i*4+1]=g; od.data[i*4+2]=b; od.data[i*4+3]=255;
+  }
+  octx.putImageData(od,0,0);
+  ctx.drawImage(offscreen,0,0,CW,CH);
+
+  // Axes labels
+  ctx.fillStyle='rgba(100,116,139,0.7)';
+  ctx.font='11px Space Mono,monospace';
+  ctx.fillText(`-${range_A}Å`,4,CH-4);
+  ctx.fillText(`+${range_A}Å`,CW-40,CH-4);
+  ctx.fillText('x',CW/2,CH-4);
+  ctx.fillText('y',4,14);
+  ctx.fillStyle='rgba(255,255,255,0.5)';
+  ctx.font='12px Inter,sans-serif';
+  ctx.fillText(`n=${n} l=${l} m=${m}`,8,20);
+
+  // Radial probability
+  const {canvas:rc,ctx:rctx}=clearCanvas('orbRadial','#06060e');
+  const RW=rc.width, RH=rc.height;
+  const PAD2={l:45,r:10,t:15,b:35};
+  const rpw=RW-PAD2.l-PAD2.r, rph=RH-PAD2.t-PAD2.b;
+  const r_max_A=10*n*n, Npts=300;
+  const r_arr=Array.from({length:Npts},(_,i)=>(i+0.1)/(Npts-1)*r_max_A);
+  const P_arr=r_arr.map(rA=>{
+    const rho=rA/0.5292; const Rn=radialWF(n,l,rho); return (rA*1e-10)**2*Rn*Rn;
+  });
+  const Pmax=Math.max(...P_arr);
+  const toX2=rA=>PAD2.l+(rA/r_max_A)*rpw;
+  const toY2=p=>PAD2.t+rph-(p/Pmax)*rph;
+  drawAxes(rctx,PAD2.l,PAD2.t+rph,rpw,rph,{x:'r (Å)',y:'P(r)'});
+  rctx.fillStyle='#64748b'; rctx.font='9px Space Mono,monospace';
+  [0,r_max_A/2,r_max_A].forEach(r=>rctx.fillText(r.toFixed(0),toX2(r)-8,PAD2.t+rph+14));
+  rctx.strokeStyle='#f43f5e'; rctx.lineWidth=2;
+  rctx.beginPath();
+  P_arr.forEach((p,i)=>{ i===0?rctx.moveTo(toX2(r_arr[i]),toY2(p)):rctx.lineTo(toX2(r_arr[i]),toY2(p)); });
+  rctx.stroke();
+  // n²a₀ marker
+  const r_mp=n*n*0.5292;
+  rctx.strokeStyle='rgba(6,182,212,0.6)'; rctx.lineWidth=1; rctx.setLineDash([3,3]);
+  rctx.beginPath(); rctx.moveTo(toX2(r_mp),PAD2.t); rctx.lineTo(toX2(r_mp),PAD2.t+rph); rctx.stroke();
+  rctx.setLineDash([]);
+
+  document.getElementById('orb_info').innerHTML=
+    `<span class="eq">n=${n}, l=${l}, m=${m}</span><br>` +
+    `Energy: <span class="eq">${E_eV.toFixed(4)} eV</span><br>` +
+    `Most probable r ≈ <span class="eq">${(n*n*0.5292).toFixed(2)} Å</span><br>` +
+    `Shell: <span class="eq">${n}${['s','p','d','f','g'][l]}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+updateRW();
+</script>
+</body>
+</html>
